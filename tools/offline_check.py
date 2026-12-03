@@ -42,7 +42,7 @@ CANDS = [
 ]
 BROWSER = next((c for c in CANDS if c and os.path.exists(c)), None)
 
-V = "21"                                    # 与 sw.js VERSION 同步（lint 校验；bump 走 tools/bump_version.py）
+V = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read().split('VERSION = "v', 1)[1].split('"', 1)[0]   # 取自 sw.js VERSION（单一事实源，不手写——教训 13：bump 漏改即离线断供）
 CORE_DATA = [f"data/river_data.js?v={V}", f"data/citations.js?v={V}",
              f"data/crossref.js?v={V}", f"data/modern_rivers.js?v={V}"]
 FIRST_SHARD = f"data/text/j01.js?v={V}"     # 全书 40 片懒存，本验范围=首片（如实注明，不求全缓）

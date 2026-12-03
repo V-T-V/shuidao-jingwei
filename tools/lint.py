@@ -36,6 +36,8 @@ def main():
     sw = read("sw.js")
     mver = re.search(r'VERSION = "v(\d+)"', sw)
     ok(mver, "sw.js 缺 VERSION 常量")
+    ok(re.search(r'^V = .*sw\.js.*VERSION = "v', open(os.path.join(ROOT, "tools", "offline_check.py"), encoding="utf-8").read(), re.M),
+       "offline_check.V 须从 sw.js VERSION 读取（不手写——教训 13：bump 漏改即离线断供）")
     ver = mver.group(1) if mver else ""
     for f in ["index.html", "sw.js"] + ["js/" + x for x in os.listdir(os.path.join(ROOT, "js")) if x.endswith(".js")]:
         p = os.path.join(ROOT, f)

@@ -27,7 +27,7 @@ const SJREADER = (() => {
     if (ensureSections._p) return ensureSections._p;
     ensureSections._p = new Promise((ok, bad) => {
       const s = document.createElement("script");
-      s.src = "data/sections.js?v=21";
+      s.src = "data/sections.js?v=22";
       s.onload = ok;
       s.onerror = () => bad(new Error("sections.js 加载失败"));
       document.head.appendChild(s);
@@ -178,10 +178,13 @@ const SJREADER = (() => {
     scrollTimer = setTimeout(() => {
       scrollTimer = null;
       const host = pbody();
-      const mid = host.scrollTop + host.clientHeight * .4;
+      /* 位置一律对滚动容器量：anchor.offsetTop 的 offsetParent 是整个面板（混入面板头高度），
+         与 scrollTop 相比恒差一头——「当前锚」整体前移一面板头（伽蓝/梦华同源缺陷，一并修） */
+      const base = host.getBoundingClientRect().top;
+      const mid = host.clientHeight * .4;
       const anchors = [...host.querySelectorAll(".anchor")];
       let best = 0;
-      anchors.forEach((a, k) => { if (a.offsetTop <= mid) best = k; });
+      anchors.forEach((a, k) => { if (a.getBoundingClientRect().top - base <= mid) best = k; });
       if (best !== curAnchor) {
         curAnchor = best;
         anchors.forEach((a, k) => a.classList.toggle("cur", k === best));

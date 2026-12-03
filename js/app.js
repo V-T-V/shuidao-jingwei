@@ -23,7 +23,8 @@ const SJAPP = (() => {
     // 序幕
     document.querySelector("#boot .go").addEventListener("click", () => {
       document.getElementById("boot").classList.add("off");
-      setTimeout(() => document.getElementById("boot").remove(), 700);
+      /* 700ms 内再点（双击/脚本轮询）会重复排定时器，首次移除后其余取到 null 即抛 TypeError——加守卫 */
+      setTimeout(() => { const b = document.getElementById("boot"); if (b) b.remove(); }, 700);
     });
     // 版本行
     document.getElementById("bookstat").textContent =
@@ -63,7 +64,7 @@ const SJAPP = (() => {
       document.getElementById("smoothlink").textContent = on ? "≈ 平滑·" : "≈ 平滑";
     });
     document.getElementById("tdlink").addEventListener("click", () => {
-      location.href = "3d.html?v=21";
+      location.href = "3d.html?v=22";
     });
     document.getElementById("rtts").addEventListener("click", () => SJREADER.ttsToggle());
     const nightBtn = document.getElementById("nightlink");
@@ -193,7 +194,7 @@ const SJAPP = (() => {
     if (!t) {
       body.innerHTML = `<p class="kv">加载中……</p>`;
       const s = document.createElement("script");
-      s.src = `data/text/j${String(v).padStart(2, "0")}.js?v=21`;
+      s.src = `data/text/j${String(v).padStart(2, "0")}.js?v=22`;
       s.onload = () => openVol(v, q);
       document.head.appendChild(s);
       return;

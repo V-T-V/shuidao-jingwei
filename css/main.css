@@ -48,7 +48,7 @@ body{
 #modes span{pointer-events:auto;align-self:center;color:var(--ink-faint);font-size:11px}
 
 /* ── 检索 ───────────────────────────────────────────── */
-#searchwrap{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:21;width:min(520px,86vw)}
+#searchwrap{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:24;width:min(520px,86vw)}
 #search{width:100%;font-family:inherit;font-size:13px;letter-spacing:1px;color:var(--ink);
   background:rgba(243,240,224,.94);border:1px solid var(--line);padding:8px 12px;outline:none}
 #search:focus{border-color:var(--wave)}
@@ -82,15 +82,17 @@ body{
 .tkids.open{display:block}
 
 /* ── 右幅面板 ───────────────────────────────────────── */
-#panel{position:fixed;top:0;right:0;bottom:44px;width:min(560px,94vw);z-index:23;display:flex;flex-direction:column;
+/* 面板从顶栏（页签 0–50 + 检索框 52–85）下方开始：通栏到顶时一开面板就压掉右侧页签与半截检索框
+   （主会话亲验缺陷；与旗舰站方舆「面板 top:96px」同一口径）。循读栏贴在面板左侧的地图区内，不再压面板文字 */
+#panel{position:fixed;top:92px;right:0;bottom:44px;width:min(560px,94vw);z-index:23;display:flex;flex-direction:column;
   background:linear-gradient(180deg,rgba(245,243,231,.98),rgba(240,238,222,.98));
   border-left:1px solid var(--line);box-shadow:-6px 0 24px rgba(30,45,55,.14);
   transform:translateX(105%);transition:transform .28s}
 #panel.open{transform:none}
-#pclose{position:absolute;top:64px;right:10px;z-index:2;font-family:inherit;cursor:pointer;font-size:13px;
+#pclose{position:absolute;top:12px;right:10px;z-index:2;font-family:inherit;cursor:pointer;font-size:13px;
   color:var(--ink-faint);background:none;border:1px solid var(--line);padding:2px 8px}
 #pclose:hover{color:var(--cinnabar)}
-.vtitle{padding:58px 20px 12px;border-bottom:2px solid var(--wave-d);display:flex;align-items:center;gap:12px}
+.vtitle{padding:14px 20px 12px;border-bottom:2px solid var(--wave-d);display:flex;align-items:center;gap:12px}
 .vname{font-size:30px;letter-spacing:8px;color:var(--ink)}
 .vseal{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
   font-size:15px;letter-spacing:2px;color:#f6f3e6;background:var(--cinnabar-d);
@@ -202,7 +204,7 @@ body.night{--silk:#1d2528;--silk-2:#192023;--silk-3:#232c30;--ink:#cfd8d3;--ink-
   background:radial-gradient(ellipse 130% 100% at 50% 0%,#1a2226 0%,#141b1e 55%,#10171a 100%)}
 body.night #rail{background:linear-gradient(180deg,rgba(26,33,36,.96),rgba(22,29,32,.94))}
 body.night #panel{background:linear-gradient(180deg,rgba(30,38,42,.98),rgba(26,33,37,.98))}
-body.night #fbar,body.night #search,body.night #sresults{background:rgba(26,33,36,.96)}
+body.night #fbar{background:rgb(26,33,36)}body.night #search,body.night #sresults{background:rgba(26,33,36,.96)}
 body.night #map .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightness(.92) contrast(.88) saturate(.6)}
 
 /* 图上水道要素 */
@@ -214,9 +216,10 @@ body.night #map .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightnes
 .devzone{cursor:pointer}
 
 /* ── 底栏 ───────────────────────────────────────────── */
+/* 底栏/循读栏不透明：面板下缘紧贴底栏，半透明时被裁的字头会透出来（主会话亲验） */
 #fbar{position:fixed;left:0;right:0;bottom:0;height:44px;z-index:22;display:flex;align-items:center;
   gap:10px;padding:0 14px;font-size:12px;letter-spacing:1px;color:var(--ink-mid);
-  background:rgba(238,240,226,.95);border-top:1px solid var(--line)}
+  background:rgb(238,240,226);border-top:1px solid var(--line)}
 #fbar .sep{width:1px;height:16px;background:var(--line)}
 .ftool{font-family:inherit;font-size:12px;letter-spacing:1px;cursor:pointer;color:var(--ink-mid);
   background:none;border:1px solid var(--line);padding:3px 10px;transition:all .15s}
@@ -225,8 +228,8 @@ body.night #map .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightnes
 #modelabel{color:var(--wave-d);letter-spacing:3px}
 
 /* ── 循水控制条 ─────────────────────────────────────── */
-#readerbar{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:23;display:flex;gap:6px;
-  padding:6px;background:rgba(238,240,226,.96);border:1px solid var(--line);border-radius:3px;
+#readerbar{position:fixed;right:calc(min(560px,94vw) + 12px);bottom:56px;z-index:23;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
+  max-width:calc(100vw - min(560px,94vw) - 12px);padding:6px;background:rgb(238,240,226);border:1px solid var(--line);border-radius:3px;
   box-shadow:0 3px 12px rgba(30,45,55,.2)}
 #readerbar.hidden{display:none}
 #readerbar button{font-family:inherit;font-size:12px;letter-spacing:1px;cursor:pointer;color:var(--ink-mid);
@@ -264,5 +267,6 @@ body.night #map .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightnes
 @media (max-width:900px){
   #rail{width:190px}
   #panel{width:100vw}
+  #readerbar{right:auto;left:50%;transform:translateX(-50%);max-width:94vw}
   .bt h1{font-size:32px;letter-spacing:12px;text-indent:12px}
 }
