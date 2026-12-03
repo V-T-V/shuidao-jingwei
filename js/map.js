@@ -145,6 +145,46 @@ const SJMAP = (() => {
     return best;
   }
 
+  /* ── 可视留白：面板遮挡下的取景让位（承旗舰站方舆 viewInsets · 梦华同构） ──
+     此前点目标一律按整窗居中：循水/详情面板开着时（宽 560），目标落在整窗中心 x=720，
+     距面板左缘只余百余像素，挤在可视地图区右侧。
+     open：true = 面板随后必开（本站点飞行无不如此——reader.open / openWater 皆先飞后给 #panel 加 .open）。
+     面板按布局盒量（offsetLeft / offsetTop），不受滑入动画进度影响；显示与否看 getClientRects
+     （display:none 即 0——fixed 定位元素 offsetParent 恒为 null，拿它判断会把面板整段跳过）。
+     基础留白实测（1440×900）：顶栏 = 页签 0–50 + 检索框 52–85 → t 92（与面板 top:92 同口径）；
+     底栏 44 → b 50；左列水系树宽 236 → l 由 rail 右缘+24 顶到 260；r 基数 12，面板开着时
+     顶到窗右缘−面板左缘+12。面板横跨整幅时无可让之位，不让。 */
+  function viewInsets(open) {
+    const sz = map.getSize(), ins = { l: 24, t: 92, r: 12, b: 50 };
+    const rr = document.getElementById("rail");
+    if (rr && rr.getBoundingClientRect().width > 0) ins.l = Math.max(ins.l, rr.getBoundingClientRect().right + 24);
+    const pn = document.getElementById("panel");
+    if (pn && pn.getClientRects().length && (open === true || pn.classList.contains("open"))){
+      /* 抽屉还是卷宗看布局盒上缘：抽屉贴底（上缘落在容器下段），卷宗自顶栏下沿起。不能问计算样式 top 是否为 auto——
+         定位元素的 top 解析值是用值（像素），抽屉也返回 "248px" */
+      if (pn.offsetTop > sz.y * .25) ins.b = Math.max(ins.b, sz.y - pn.offsetTop + 12);
+      else ins.r = Math.max(ins.r, sz.x - pn.offsetLeft + 12);
+    }
+    /* 留白不按比例收（旗舰的 .58/.6 收缩在这里反而不利）：窗口越窄，收剩的偏移越把目标推向面板边线、把取景挤到面板底下
+       （梦华实测：1100 宽落点偏离带正中 47px；390 手机全屏卷宗下落点 x=95，正中应为 201）。只在面板横跨整幅（窄屏全屏卷宗，左右无可让之位）或竖跨整幅时不让——
+       关掉面板后目标仍在正中 */
+    if (ins.l + ins.r >= sz.x) ins.r = 12;
+    if (ins.t + ins.b >= sz.y) ins.b = 50;
+    return ins;
+  }
+
+  /* 点目标飞行：视心 = 目标 + (r−l)/2, (b−t)/2，目标即落在未被遮挡区的中心。
+     按飞行收尾的那一级投影（旗舰 safeFlyTo 同口径）：动画态 flyTo 收尾不经 _limitZoom、不吸附缩放，传入级数原样生效；
+     仅 animate:false / 无 3D 变换（flyTo 转交 setView、会吸附）才按吸附后的级别投影 */
+  function flyFocus(pos, zoom, opts) {
+    const i = viewInsets(true), any3d = L.Browser.any3d, snap = any3d ? map.options.zoomSnap : 1;
+    const z = (any3d && !(opts && opts.animate === false)) || !snap ? zoom
+      : Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), Math.round(zoom / snap) * snap));
+    const p = map.project(pos, z);
+    p.x += (i.r - i.l) / 2; p.y += (i.b - i.t) / 2;
+    map.flyTo(map.unproject(p, z), zoom, opts);
+  }
+
   /* ── 选中与飞行 ──────────────────────────────────── */
   function select(id, opt = {}) {
     selId = id;
@@ -153,7 +193,13 @@ const SJMAP = (() => {
     if (w) {
       renderWaypoints(w);
       if (opt.fly !== false && w.path.length > 1) {
-        map.fitBounds(L.latLngBounds(w.path).pad(.25), { animate: true, duration: 1.1 });
+        /* 按整条水道取景；面板随后必开（reader.open / openWater 两路皆然）→ 留白作 padding，
+           整条水道横向落在 rail 右缘…面板左缘的可视带内（入图首屏全景取景不在此路，未动） */
+        const i = viewInsets(true);
+        map.fitBounds(L.latLngBounds(w.path).pad(.25), {
+          animate: true, duration: 1.1,
+          paddingTopLeft: [i.l, i.t], paddingBottomRight: [i.r, i.b],
+        });
       }
     }
     /* onSelect 仅由用户点击触发（见折线 click）——此处不再回调，
@@ -161,7 +207,7 @@ const SJMAP = (() => {
   }
 
   function flyTo(pos, zoom = 8) {
-    map.flyTo(pos, zoom, { duration: 1.0 });
+    flyFocus(pos, zoom, { duration: 1.0 });
   }
 
   return {

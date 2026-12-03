@@ -225,6 +225,19 @@ body.night #map .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightnes
   background:none;border:1px solid var(--line);padding:3px 10px;transition:all .15s}
 .ftool:hover{color:var(--wave-d);border-color:var(--wave)}
 #fbar .right{margin-left:auto;display:flex;gap:14px;font-size:10px;color:var(--ink-faint)}
+/* 底栏单行预算（旗舰「页脚单行预算」同法）。此前没有任何一档规则：CJK 逐字可断，宽度不够时按钮被压成竖排，390 整条溢出。
+   子项不收缩、不折行；视口越窄越先让位装饰性信息。断点取自实测自然宽度（2026-12-04，离线徽标已显示），各留 40px 给字体回退：
+   全部可见需视口 ≥1204；藏模式说明 ≥1013；再收紧间距 ≥929；再藏计量 ≥699；再藏文本出处 ≥596。
+   生成器：经纬门户 tools/fbar_css.py（量 → 算 → 出此块）；改底栏版式后按同法重量 */
+#fbar > *{flex:none;white-space:nowrap}
+#fbar{overflow-x:auto;scrollbar-width:none}      /* 手机档最后兜底：整条可横向滚动，不出滚动条 */
+#fbar::-webkit-scrollbar{display:none}
+@media (max-width:1244px){ #modenote,#modenote + .sep{display:none} }
+@media (max-width:1053px){ #fbar{gap:6px;padding:0 10px} #fbar .ftool{padding-left:6px;padding-right:6px} }
+@media (max-width:969px){ #bookstat,#modelabel + .sep{display:none} }
+@media (max-width:739px){ #fbar .right > span:not(#swstate):not(:last-child){display:none} }
+/* 手机档：署名组、分隔线、「舆图」标签全隐，只留功能按钮（旗舰 1140 以下署名组同此整组隐去） */
+@media (max-width:636px){ #fbar .right,#fbar .sep,#fbar #modelabel{display:none} #fbar{gap:4px;padding:0 8px} #fbar .ftool{padding-left:4px;padding-right:4px} }
 #modelabel{color:var(--wave-d);letter-spacing:3px}
 
 /* ── 循水控制条 ─────────────────────────────────────── */
