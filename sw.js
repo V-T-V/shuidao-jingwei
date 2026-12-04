@@ -3,7 +3,7 @@
                        TILES 瓦片限额存（stale-while-revalidate）
    VERSION 与 index.html 的 ?v 同步递增（当前 v1）。 */
 
-const VERSION = "v24";
+const VERSION = "v25";
 const SHELL = `sjz-${VERSION}-shell`;
 const TEXTS = `sjz-${VERSION}-texts`;
 const TILES = `sjz-${VERSION}-tiles`;
@@ -11,15 +11,15 @@ const TILE_CAP = 1200;
 
 const SHELL_FILES = [
   "./", "./index.html", "./3d.html", "./manifest.json",
-  "./css/main.css?v=24",
+  "./css/main.css?v=25",
   "./vendor/leaflet.js", "./vendor/leaflet.css",
-  "./vendor/maplibre-gl.js?v=24", "./vendor/maplibre-gl.css?v=24",
-  "./data/river_data.js?v=24", "./data/citations.js?v=24", "./data/crossref.js?v=24", "./data/modern_rivers.js?v=24",
+  "./vendor/maplibre-gl.js?v=25", "./vendor/maplibre-gl.css?v=25",
+  "./data/river_data.js?v=25", "./data/citations.js?v=25", "./data/crossref.js?v=25", "./data/modern_rivers.js?v=25",
   "./icons/icon-192.png", "./icons/icon-512.png",
-  "./js/config.js?v=24", "./js/map.js?v=24", "./js/tree.js?v=24",
-  "./js/reader.js?v=24", "./js/search.js?v=24", "./js/citespanel.js?v=24",
-  "./js/stats.js?v=24", "./js/crosspanel.js?v=24", "./js/exporter.js?v=24",
-  "./js/app.js?v=24", "./js/ftworker.js",
+  "./js/config.js?v=25", "./js/map.js?v=25", "./js/tree.js?v=25",
+  "./js/reader.js?v=25", "./js/search.js?v=25", "./js/citespanel.js?v=25",
+  "./js/stats.js?v=25", "./js/crosspanel.js?v=25", "./js/exporter.js?v=25",
+  "./js/app.js?v=25", "./js/ftworker.js",
 ];
 
 self.addEventListener("install", e => {
