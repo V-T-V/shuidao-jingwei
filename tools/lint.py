@@ -1,7 +1,7 @@
 """水道经纬 · lint（确定性检查，失败即红）
 用法: python tools/lint.py
 类别（承方舆经纬 lint 哲学——文字指令与 lint 冲突时 lint 是对的）：
-  1  版本一致性   index.html/sw.js/js 的 ?v= 全等于 sw.js VERSION
+  1  版本一致性   index.html/sw.js/tests/js 的 ?v= 全等于 sw.js VERSION
   2  资源存在性   index.html 引用的 script/css 存在；sw SHELL_FILES 全部存在
   3  数据哨兵     水道≥100 · 航点≥500 · 覆盖≥60% · 引书≥350 · 河水注字>15000 · 经文 7000±1200
   4  折线连续性   自交叉总数 ≤ 4（基线：济水二吸收泗水首段 3 + 淇水 1，不得新增）
@@ -39,7 +39,8 @@ def main():
     ok(re.search(r'^V = .*sw\.js.*VERSION = "v', open(os.path.join(ROOT, "tools", "offline_check.py"), encoding="utf-8").read(), re.M),
        "offline_check.V 须从 sw.js VERSION 读取（不手写——教训 13：bump 漏改即离线断供）")
     ver = mver.group(1) if mver else ""
-    for f in ["index.html", "sw.js"] + ["js/" + x for x in os.listdir(os.path.join(ROOT, "js")) if x.endswith(".js")]:
+    for f in (["index.html", "sw.js"] + ["tests/" + x for x in sorted(os.listdir(os.path.join(ROOT, "tests"))) if x.endswith(".html")]
+              + ["js/" + x for x in os.listdir(os.path.join(ROOT, "js")) if x.endswith(".js")]):   # tests/ 与 bump_version.py 同口径
         p = os.path.join(ROOT, f)
         if not os.path.exists(p):
             continue

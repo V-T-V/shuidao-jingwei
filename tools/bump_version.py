@@ -1,8 +1,11 @@
 """水道经纬 · 全站版本号一步到位（承方舆经纬教训 13：禁止手列清单）
 用法: python tools/bump_version.py OLD NEW   如 python tools/bump_version.py 1 2
-覆盖: index.html · sw.js · js/*.js 内全部 ?v=OLD 与 sw VERSION 常量。
+覆盖: index.html · 3d.html · sw.js · tests/*.html · js/*.js 内全部 ?v=OLD 与 sw VERSION 常量。
 lint.py 会校验一致性——改版本必须走本脚本。
+（tests/*.html 是五轮补上的：此前断言页里两条数据脚本的 ?v= 自建站起停在 v2，站到 v25 都没人管——
+  bump 不扫它、lint 也不查它；其余七站的脚本与 lint 本来就带着 tests。）
 """
+import glob
 import os
 import re
 import sys
@@ -10,7 +13,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def bump(old: str, new: str):
-    targets = ["index.html", "3d.html", "sw.js"] + [
+    targets = ["index.html", "3d.html", "sw.js"] + sorted(
+        os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "tests", "*.html"))
+    ) + [
         os.path.join("js", f) for f in os.listdir(os.path.join(ROOT, "js"))
         if f.endswith(".js")
     ]

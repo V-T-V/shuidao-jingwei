@@ -31,7 +31,9 @@ body{
   border-color:var(--line)!important;font-weight:400!important;
 }
 /* 缩放控件挪到左栏右侧、顶栏之下：Leaflet 默认的左上角 (10,10) 被左栏标题整个盖住，建站起两个按钮都点不到（八站同病；旗舰站早已并入右缘控件列）。面板开着时是右幅卷宗，压不着这里 */
-#map .leaflet-control-zoom{margin-left:248px;margin-top:60px;border:1px solid var(--line)!important;box-shadow:0 2px 8px rgba(30,45,55,.18)}
+/* 桌面档再落 34px 到检索框之下：检索框居中、宽 520，窗宽 901–1076 之间横向正够到控件，上半枚「+」被它压住 24px
+   （逐像素实测，overlap_range.py；四轮顶栏探针取样 320–900、1100、1440，恰好漏掉这一段） */
+#map .leaflet-control-zoom{margin-left:248px;margin-top:94px;border:1px solid var(--line)!important;box-shadow:0 2px 8px rgba(30,45,55,.18)}
 .paper-wash{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:
     radial-gradient(ellipse 140% 110% at 50% 40%,transparent 52%,rgba(52,82,96,.13) 100%),
@@ -65,6 +67,16 @@ body{
   background:linear-gradient(180deg,rgba(238,240,226,.96),rgba(232,236,218,.94));
   border-right:1px solid var(--line);transition:transform .25s}
 #rail.hidden{transform:translateX(-100%)}
+/* 手机：纲目抽屉开关（≤900 才显示，规则见文件末尾的响应式段）。竖排两字，贴左缘、检索框之下 */
+#railtoggle{
+  display:none;position:fixed;left:10px;top:100px;z-index:25;width:34px;padding:10px 0;margin:0;
+  writing-mode:vertical-rl;text-align:center;font-family:inherit;
+  font-size:12px;line-height:1.25;letter-spacing:1px;color:var(--wave-d);
+  background:rgba(243,240,224,.94);border:1px solid var(--line);cursor:pointer;
+  transition:left .3s cubic-bezier(.2,.75,.25,1),opacity .2s;
+}
+#railtoggle:hover{background:var(--wave);color:#f6f3e6}
+body.night #railtoggle{background:rgba(26,33,36,.94);color:#d8ccb2}
 .rt{padding:58px 16px 10px;font-size:16px;letter-spacing:4px;color:var(--wave-d);
   border-bottom:1px solid var(--line)}
 .rt small{display:block;font-size:10px;letter-spacing:2px;color:var(--ink-faint);margin-top:3px}
@@ -278,12 +290,24 @@ body.night #map .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightnes
 .hint{font-size:10px;letter-spacing:3px;color:#68808a;margin-top:16px}
 
 /* 响应式 */
+/* 手机（≤900）：纲目收成抽屉——常驻侧栏占去近半屏宽，把地图挤成窄条。竖排「纲目」按钮拉出，
+   再点 / 点抽屉外 / 选中条目收起；抽屉自顶栏（页签 + 检索框）下方起，顶栏始终可点，
+   原先垫在页签后面的左栏标题随之完整露出。面板开着时按钮隐去（本系列手机上面板是整幅，按钮会压着面板标题） */
 @media (max-width:900px){
-  #rail{width:190px}
+  #railtoggle{display:block}
+  #rail{
+    top:92px;width:min(216px,calc(100vw - 60px));z-index:26;
+    transform:translateX(calc(-100% - 14px));transition:transform .3s cubic-bezier(.2,.75,.25,1);
+  }
+  body.rail-open #rail{transform:none}
+  body.rail-open #railtoggle{left:calc(min(216px,100vw - 60px) + 4px)}
+  #rail .rt{padding-top:14px}
   #panel{width:100vw}
+  #panel.open ~ #railtoggle{opacity:0;pointer-events:none}
   #readerbar{right:auto;left:50%;transform:translateX(-50%);max-width:94vw}
   .bt h1{font-size:32px;letter-spacing:12px;text-indent:12px}
 }
-@media (max-width:900px){ #map .leaflet-control-zoom{margin-left:202px;margin-top:94px} }
+/* 左栏收成抽屉后缩放控件贴到「纲目」按钮右侧 */
+@media (max-width:900px){ #map .leaflet-control-zoom{margin-left:52px;margin-top:100px} }
 /* 手机页签不折行：CJK 逐字可断，行宽一挤两字页签就被压成竖排（两字页签被压成上下两行，与底栏同一课）；断点 = 实测自然宽度 538px + 40 余量 */
 @media (max-width:578px){ #modes .mode{white-space:nowrap;padding:6px 5px;letter-spacing:1px;font-size:13px} #modes span{display:none} }
