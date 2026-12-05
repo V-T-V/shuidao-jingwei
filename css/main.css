@@ -305,9 +305,33 @@ body.night #map .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightnes
   #panel{width:100vw}
   #panel.open ~ #railtoggle{opacity:0;pointer-events:none}
   #readerbar{right:auto;left:50%;transform:translateX(-50%);max-width:94vw}
+  /* 循读栏让位：栏显示着时面板底沿让出栏的高度（--rbh、.rb-on 由 app.js 量），栏落在面板与底栏之间——
+     此前面板通到暗色底栏上沿，栏浮在整幅面板的正文上：390 宽栏高 106px，一个滚位最多压住 5 行字，滚到底也有字读不到 */
+  body.rb-on #panel{bottom:calc(44px + var(--rbh, 0px) + 16px)}
   .bt h1{font-size:32px;letter-spacing:12px;text-indent:12px}
 }
 /* 左栏收成抽屉后缩放控件贴到「纲目」按钮右侧 */
 @media (max-width:900px){ #map .leaflet-control-zoom{margin-left:52px;margin-top:100px} }
+/* 窄桌面（901–1299）：栏放在面板左侧时，左栏与面板之间那条缝放不下——基线 1100 宽栏压着左栏底部 7148px²。
+   同样贴到面板正下方：右缘锚在面板中线，再右移半个身位。更宽的窗口栏在左栏与面板之间放得下（基线里栏不碰左栏），照旧 */
+@media (min-width:901px) and (max-width:1299px){
+  #readerbar{right:calc(min(560px,94vw)/2);transform:translateX(50%);max-width:calc(min(560px,94vw) - 24px)}
+  body.rb-on #panel{bottom:calc(44px + var(--rbh,0px) + 16px)}
+}
+/* 矮窗（高 ≤ 500，贴靠范围之内——手机横过来都在这一段）：顶栏、底栏、面板头（题名 + 卷次两行）再加贴靠的栏，面板装不下自己的内容——
+   正文最小是上下内边距，装不下就从面板底沿溢出去，栏又盖回正文上（本站 568×320 面板盒只剩 76px，题名与卷次两行就要 127px）。贴靠时收成紧凑排版：
+   栏落到贴着底栏（上留 4px，与面板仍隔 4px）、面板不留卷次那一行、正文内边距减半；手机档的栏通栏铺成一行（原先只拿到半屏宽，折成两行；
+   进度文字改为可收缩截断——折行是按收缩前的宽度排的，不压它的基准宽，栏就还得折）。
+   上界定在 500 而不是 480：不紧凑时，栏折得最多的梦华（390 宽五行 143px）窗高 481–485 正文不足一行 */
+@media (max-width:1299px) and (max-height:500px){
+  #readerbar{bottom:48px}
+  body.rb-on #panel{bottom:calc(44px + var(--rbh, 0px) + 8px)}
+  body.rb-on #pmeta{display:none}
+  body.rb-on #pbody{padding:8px 20px 12px}
+}
+@media (max-width:900px) and (max-height:500px){
+  #readerbar{left:12px;right:12px;transform:none;max-width:none}
+  #rprog{flex:1 1 120px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 /* 手机页签不折行：CJK 逐字可断，行宽一挤两字页签就被压成竖排（两字页签被压成上下两行，与底栏同一课）；断点 = 实测自然宽度 538px + 40 余量 */
 @media (max-width:578px){ #modes .mode{white-space:nowrap;padding:6px 5px;letter-spacing:1px;font-size:13px} #modes span{display:none} }
